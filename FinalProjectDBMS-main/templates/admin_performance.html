@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee & Station Performance</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f5f7; }
+    .container {
+      max-width: 1200px; margin: auto; background: #fff; padding: 24px;
+      border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; }
+    h3 { margin-top: 0; }
+    .subtitle { color: #555; margin-bottom: 16px; }
+    .date-form { margin-bottom: 18px; }
+    .date-form label { margin-right: 8px; }
+    .flex-row { display: flex; gap: 24px; align-items: flex-start; }
+    .panel { flex: 1; }
+    table {
+      width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ddd; padding: 8px; text-align: center;
+    }
+    th {
+      background: #f0f2f5; font-weight: 600;
+    }
+    tr:nth-child(even) { background-color: #fafbfc; }
+    .back-link {
+      display: inline-block; margin-top: 16px; text-decoration: none; color: #0056b3;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .station-filters { margin-bottom: 10px; font-size: 13px; }
+    .station-filters label { margin-right: 8px; white-space: nowrap; }
+    .muted { color: #777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Performance – {{ score_day }}</h2>
+    <p class="subtitle">
+      Employee scores blend speed, on-time rate, and responsiveness. Station metrics show how fast each station runs versus expectations.
+    </p>
+
+    <form method="get" class="date-form">
+      <label for="day">Score day:</label>
+      <input type="date" id="day" name="day" value="{{ score_day }}">
+      <button type="submit">Refresh</button>
+    </form>
+
+    <div class="flex-row">
+      <!-- Employee panel -->
+      <div class="panel">
+        <h3>Employee leaderboard</h3>
+        {% if scores %}
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Orders Completed</th>
+                <th>Avg Speed Index</th>
+                <th>On-Time %</th>
+                <th>Avg Start Lag (s)</th>
+                <th>Perf Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in scores %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ r[0] }}</td>
+                <td>{{ r[1] }}</td>
+                <td>{{ r[2] }}</td>
+                <td>{{ r[3] }}</td>
+                <td>{{ r[4] }}</td>
+                <td>{{ r[5] }}</td>
+                <td>{{ r[6] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="muted">No employee performance data for this day.</p>
+        {% endif %}
+      </div>
+
+      <!-- Station panel -->
+      <div class="panel">
+        <h3>Station performance</h3>
+        {% if station_scores %}
+          <div class="station-filters">
+            <strong>Filter stations:</strong>
+            <label>
+              <input type="checkbox" class="station-filter" value="all" checked>
+              All
+            </label>
+            {% for s in station_scores %}
+              <label>
+                <input type="checkbox"
+                       class="station-filter station-specific"
+                       value="{{ s[0] }}"
+                       checked>
+                {{ s[1] }}
+              </label>
+            {% endfor %}
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Station ID</th>
+                <th>Name</th>
+                <th>Avg Actual / Expected Time</th>
+                <th># Orders</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in station_scores %}
+              <tr class="station-row" data-station-id="{{ s[0] }}">
+                <td>{{ s[0] }}</td>
+                <td>{{ s[1] }}</td>
+                <td>{{ s[2] }}</td>
+                <td>{{ s[3] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="muted">
+            Avg Actual / Expected &lt; 1.0 means the station is generally faster than expected;
+            &gt; 1.0 means slower than expected.
+          </p>
+        {% else %}
+          <p class="muted">No station performance data for this day.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">&larr; Back to dashboard</a>
+  </div>
+
+  <script>
+    // Simple front-end filter: show/hide station rows based on checked boxes
+    document.addEventListener('DOMContentLoaded', function () {
+      const allCheckbox = document.querySelector('input.station-filter[value="all"]');
+      const stationCheckboxes = Array.from(document.querySelectorAll('input.station-specific'));
+      const rows = Array.from(document.querySelectorAll('tr.station-row'));
+
+      if (!rows.length) {
+        return;
+      }
+
+      function updateRows() {
+        const activeIds = new Set(
+          stationCheckboxes.filter(cb => cb.checked).map(cb => cb.value)
+        );
+
+        rows.forEach(row => {
+          const sid = row.getAttribute('data-station-id');
+          if (activeIds.size === 0 || activeIds.has(sid)) {
+            row.style.display = '';
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        if (allCheckbox) {
+          allCheckbox.checked = activeIds.size === stationCheckboxes.length;
+        }
+      }
+
+      if (allCheckbox) {
+        allCheckbox.addEventListener('change', function () {
+          const checked = allCheckbox.checked;
+          stationCheckboxes.forEach(cb => { cb.checked = checked; });
+          updateRows();
+        });
+      }
+
+      stationCheckboxes.forEach(cb => {
+        cb.addEventListener('change', updateRows);
+      });
+
+      // Initial filter state
+      updateRows();
+    });
+  </script>
+</body>
+</html>

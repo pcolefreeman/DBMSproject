@@ -1,0 +1,31 @@
+{% if menu_items %}
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Estimated time (min)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in menu_items %}
+        <tr>
+          <td>{{ item[1] }}</td>
+          <td>{{ (item[3] + 59) // 60 }}</td>
+          <td>
+            {% if item[0] in draft_item_ids %}
+              <button type="button" disabled>Added</button>
+            {% else %}
+              <form method="post" action="{{ url_for('student.add_item') }}" class="draft-form">
+                <input type="hidden" name="item_id" value="{{ item[0] }}">
+                <button type="submit">Add to order</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">No available menu items for this station.</p>
+{% endif %}

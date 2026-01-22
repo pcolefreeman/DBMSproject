@@ -1,0 +1,27 @@
+{% if draft_items %}
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Estimated time (min)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in draft_items %}
+        <tr>
+          <td>{{ item[1] }}</td>
+          <td>{{ (item[3] + 59) // 60 }}</td>
+          <td>
+            <form method="post" action="{{ url_for('student.remove_item') }}" class="draft-form">
+              <input type="hidden" name="item_id" value="{{ item[0] }}">
+              <button type="submit" class="btn-secondary">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">No items added yet.</p>
+{% endif %}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Menu</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f4f5f7; }
+    .container {
+      max-width: 900px; margin: auto; background: #fff; padding: 24px;
+      border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    h2 { margin-top: 0; }
+    .filter-bar { margin-bottom: 16px; }
+    select, button {
+      padding: 6px 10px; border-radius: 4px; border: 1px solid #ccc;
+    }
+    button {
+      background: #0056b3; color: #fff; border: none; cursor: pointer;
+      margin-left: 8px;
+    }
+    button:hover { background: #004092; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #f0f2f5; }
+    tr:nth-child(even) { background: #fafafa; }
+    .station-label { font-weight: bold; font-size: 0.9em; color: #555; }
+    .top-bar { display: flex; justify-content: space-between; align-items: baseline; }
+    .top-bar small a { color: #0056b3; text-decoration: none; }
+    .top-bar small a:hover { text-decoration: underline; }
+    .info { color: #555; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h2>Browse Menu by Station</h2>
+      <small><a href="{{ url_for('student.student_dashboard') }}">&larr; Student dashboard</a></small>
+    </div>
+
+    <form method="get" class="filter-bar">
+      <label for="station_id">Station:</label>
+      <select name="station_id" id="station_id">
+        <option value="">All stations</option>
+        {% if stations %}
+          {% for sid, sname in stations %}
+            <option value="{{ sid }}" {% if selected_station_id == sid %}selected{% endif %}>
+              {{ sname }}
+            </option>
+          {% endfor %}
+        {% else %}
+          <option disabled>(No stations configured)</option>
+        {% endif %}
+      </select>
+      <button type="submit">Filter</button>
+    </form>
+
+    {% if not stations %}
+      <p class="info"><strong>Note:</strong> There are currently no stations in the database.</p>
+    {% endif %}
+
+    {% if menu_items %}
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Station</th>
+            <th>Expected Time (min)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in menu_items %}
+          {# item: 0=itemid,1=name,2=isavailable,3=expected_seconds,4=difficulty,5=stationname,6=stationid #}
+          <tr>
+            <td>{{ item[1] }}</td>
+            <td><span class="station-label">{{ item[5] }}</span></td>
+            <td>
+              {% if item[3] is not none %}
+                {{ (item[3] / 60.0) | round(1) }}
+              {% else %}
+                N/A
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="info">No menu items found for this selection.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

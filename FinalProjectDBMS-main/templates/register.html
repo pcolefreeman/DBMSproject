@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 60px; background: #f2f2f2; }
+    .box {
+      background: #fff; padding: 25px; border-radius: 8px;
+      width: 340px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,.2); text-align: center;
+    }
+    input, button {
+      width: 100%; padding: 8px; margin-top: 10px; box-sizing: border-box;
+    }
+    button {
+      background: #0056b3; color: #fff; border: none; cursor: pointer; border-radius: 4px;
+    }
+    button:hover { background: #004092; }
+    .error { color: red; margin-top: 10px; }
+    .hint { font-size: 0.9em; color: #666; margin-top: 4px; }
+    .email-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .email-row input {
+      flex: 1;
+      margin-top: 0;
+    }
+    .email-domain {
+      font-size: 0.9em;
+      color: #555;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Create Student Account</h3>
+    <form method="POST">
+      <input name="name" placeholder="First and Last Name" required>
+
+      <div class="email-row">
+        <input
+          type="text"
+          name="email"
+          placeholder="at47980"
+          required
+        >
+        <span class="email-domain">@georgiasouthern.edu</span>
+      </div>
+
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Register</button>
+    </form>
+    <p class="hint">
+      Enter only your MyGSU ID (for example <code>at47980</code>).
+      The full email will be treated as <strong>yourID@georgiasouthern.edu</strong>.
+      All self-registered accounts are created with the role <strong>student</strong>.
+      Admins can later promote accounts to employee or admin.
+    </p>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>

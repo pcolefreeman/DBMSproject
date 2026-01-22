@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: university-ordering-system
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+
+    envVars:
+      - key: DB_HOST
+        value: dpg-04946bujibs7391ar8g-a
+      - key: DB_PORT
+        value: 5432
+      - key: DB_NAME
+        value: uos_fp
+      - key: DB_USER
+        value: uos_fp_user
+      - key: DB_PASSWORD
+        sync: false   # you’ll set this securely in Render’s dashboard
